@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EJ Fit Studio — Client Portal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--cy:#29C4E0;--cy-dk:#1aa8c2;--cy-lt:#e6f9fd;--bg:#f5f5f3;--card:#ffffff;--txt:#1a1a1a;--muted:#6b7280;--border:rgba(0,0,0,0.12)}
+body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--txt)}
+.nav{background:var(--card);border-bottom:0.5px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.nav-left{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--cy);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:12px;flex-shrink:0}
+.nav-title{font-size:14px;font-weight:600;color:var(--txt)}
+.nav-title span{color:var(--cy)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-badge{font-size:12px;color:var(--muted)}
+.btn-xs{font-size:12px;padding:4px 10px;border:0.5px solid var(--border);border-radius:8px;background:none;cursor:pointer;color:var(--txt)}
+.btn-xs:hover{background:#f3f4f6}
+.notif-dot{width:8px;height:8px;background:#e24b4a;border-radius:50%;display:inline-block;margin-left:4px;vertical-align:middle}
+.sec{display:none}.sec.on{display:block}
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 58px);background:var(--bg);padding:20px}
+.login-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:2rem;width:100%;max-width:340px}
+.lc-logo{width:52px;height:52px;border-radius:50%;background:var(--cy);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:16px;margin:0 auto 12px}
+.lc-title{text-align:center;font-size:17px;font-weight:600;color:var(--txt)}
+.lc-sub{text-align:center;font-size:13px;color:var(--muted);margin-top:4px;margin-bottom:20px}
+.fl{margin-bottom:12px}
+.fl label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+.fi{width:100%;padding:9px 12px;border:0.5px solid var(--border);border-radius:8px;font-size:14px;background:var(--card);color:var(--txt);outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(41,196,224,0.15)}
+.btn-cy{width:100%;padding:10px;background:var(--cy);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;transition:background .2s}
+.btn-cy:hover{background:var(--cy-dk)}
+.demo-links{text-align:center;margin-top:12px;font-size:12px;color:var(--muted)}
+.demo-links a{color:var(--cy);cursor:pointer;margin:0 6px;text-decoration:none}
+.demo-links a:hover{text-decoration:underline}
+.err{font-size:12px;color:#a32d2d;margin-top:5px;display:none}
+.main{padding:18px 20px;max-width:1100px;margin:0 auto}
+.ptitle{font-size:18px;font-weight:600;color:var(--txt);margin-bottom:2px}
+.psub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.tabs{display:flex;gap:3px;background:var(--card);border:0.5px solid var(--border);border-radius:8px;padding:3px;margin-bottom:18px;width:fit-content;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:6px;font-size:12px;cursor:pointer;color:var(--muted);border:none;background:none;white-space:nowrap;transition:all .2s}
+.tab.on{background:var(--cy);color:#fff;font-weight:600}
+.tc{display:none}.tc.on{display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem}
+.ch{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--cy-lt);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--cy-dk);flex-shrink:0}
+.cn{font-size:13px;font-weight:600;color:var(--txt)}
+.ce{font-size:11px;color:var(--muted)}
+.stats2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}
+.sb{background:var(--bg);border-radius:8px;padding:7px 9px}
+.sl{font-size:10px;color:var(--muted);margin-bottom:2px}
+.sv{font-size:14px;font-weight:600;color:var(--txt)}
+.sv.cy{color:var(--cy-dk)}.sv.warn{color:#854f0b}.sv.bad{color:#a32d2d}.sv.sm{font-size:12px;margin-top:2px}
+.acts{display:flex;gap:5px;flex-wrap:wrap}
+.btn-sm{font-size:11px;padding:5px 10px;border:0.5px solid var(--border);border-radius:8px;background:none;cursor:pointer;color:var(--txt);transition:all .15s}
+.btn-sm:hover{background:#f3f4f6}
+.btn-sm.cy{background:var(--cy);color:#fff;border-color:var(--cy)}
+.btn-sm.cy:hover{background:var(--cy-dk)}
+.btn-sm.red{background:#fef2f2;color:#a32d2d;border-color:#fca5a5}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600}
+.b-ok{background:#dcfce7;color:#166534}
+.b-hold{background:#fef3c7;color:#92400e}
+.b-exp{background:#fee2e2;color:#991b1b}
+.b-warn{background:#fef3c7;color:#92400e}
+.b-cy{background:var(--cy-lt);color:var(--cy-dk)}
+.alert{padding:10px 13px;border-radius:8px;font-size:12px;margin-bottom:11px;line-height:1.6}
+.a-warn{background:#fef3c7;color:#92400e}
+.a-bad{background:#fee2e2;color:#991b1b}
+.a-info{background:var(--cy-lt);color:var(--cy-dk)}
+.a-ok{background:#dcfce7;color:#166534}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-wrap{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1.5rem;max-width:500px}
+.fsec{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;margin-top:16px}
+.fsec:first-child{margin-top:0}
+select.fi{cursor:pointer}
+.cal-wrap{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem;overflow-x:auto}
+.cal-grid{display:grid;grid-template-columns:60px repeat(7,minmax(80px,1fr));gap:0}
+.cal-day-hdr{font-size:11px;font-weight:600;color:var(--muted);text-align:center;padding:6px 2px;border-bottom:0.5px solid var(--border)}
+.cal-time-lbl{font-size:10px;color:var(--muted);text-align:right;padding-right:8px;padding-top:3px;height:44px;display:flex;align-items:flex-start;justify-content:flex-end}
+.cal-cell{border-left:0.5px solid var(--border);border-bottom:0.5px solid var(--border);height:44px;padding:2px;cursor:pointer;transition:background .15s}
+.cal-cell:hover{background:var(--cy-lt)}
+.cal-block{border-radius:4px;padding:2px 5px;font-size:10px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;height:100%}
+.cal-taken{background:var(--cy-lt);color:var(--cy-dk);border:0.5px solid var(--cy)}
+.cal-group{background:#ede9fe;color:#4c1d95;border:0.5px solid #c4b5fd}
+.client-portal{padding:18px 20px;max-width:620px;margin:0 auto}
+.welcome{background:var(--cy);border-radius:12px;padding:1.1rem 1.25rem;color:#fff;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.wicon{width:42px;height:42px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0}
+.wname{font-size:15px;font-weight:600}
+.wsub{font-size:12px;opacity:.85;margin-top:2px}
+.sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.scard{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:.9rem}
+.slbl{font-size:10px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.sval{font-size:20px;font-weight:700;color:var(--txt)}
+.sval.cy{color:var(--cy-dk)}
+.ssub{font-size:10px;color:var(--muted);margin-top:3px}
+.pbar{height:5px;background:var(--bg);border-radius:3px;margin-top:6px;overflow:hidden}
+.pbfill{height:100%;background:var(--cy);border-radius:3px}
+.pbfill.warn{background:#f59e0b}.pbfill.bad{background:#ef4444}
+.sess-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem;margin-bottom:12px}
+.sc-title{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:10px}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:0.5px solid var(--border)}
+.sr:last-child{border-bottom:none}
+.sd{font-size:13px;font-weight:600;color:var(--txt)}
+.st{font-size:11px;color:var(--muted);margin-top:2px}
+.policy-note{font-size:11px;color:var(--muted);margin-top:9px;padding:8px 11px;background:var(--bg);border-radius:8px;line-height:1.6}
+.notif-card{background:var(--card);border:2px solid var(--cy);border-radius:12px;padding:1rem 1.1rem;margin-bottom:12px}
+.slot-options{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.slot-opt{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s}
+.slot-opt:hover{border-color:var(--cy);background:var(--cy-lt)}
+.slot-opt.selected{border-color:var(--cy);background:var(--cy-lt)}
+.group-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem;margin-bottom:12px}
+.members-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.member-chip{padding:4px 9px;border-radius:20px;font-size:11px;border:0.5px solid var(--border);background:var(--bg);color:var(--txt)}
+.member-chip.cancelled{background:#fee2e2;color:#991b1b;border-color:#fca5a5;text-decoration:line-through}
+.capacity-bar{height:6px;background:var(--bg);border-radius:3px;margin-bottom:8px;overflow:hidden}
+.cap-fill{height:100%;border-radius:3px;background:var(--cy)}
+.cap-fill.warn{background:#f59e0b}.cap-fill.bad{background:#ef4444}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);align-items:flex-start;justify-content:center;padding-top:80px;z-index:100}
+.modal-overlay.on{display:flex}
+.modal{background:var(--card);border-radius:12px;padding:1.5rem;width:90%;max-width:320px;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.mt{font-size:16px;font-weight:600;color:var(--txt);margin-bottom:8px}
+.mb{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px}
+.mb strong{color:var(--txt);font-weight:600}
+.macts{display:flex;gap:8px;justify-content:flex-end}
+.btn-keep{padding:8px 15px;border:0.5px solid var(--border);border-radius:8px;background:none;cursor:pointer;font-size:13px;color:var(--txt)}
+.btn-confirm{padding:8px 15px;border:none;border-radius:8px;background:#ef4444;color:#fff;cursor:pointer;font-size:13px;font-weight:600}
+.btn-confirm.cy{background:var(--cy)}
+.send-offer-panel{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1.25rem;max-width:500px}
+.slot-builder{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.slot-row{display:flex;gap:8px;align-items:center}
+.btn-add-slot{font-size:12px;padding:6px 10px;border:1px dashed var(--cy);border-radius:8px;background:none;cursor:pointer;color:var(--cy-dk);width:100%;transition:background .15s}
+.btn-add-slot:hover{background:var(--cy-lt)}
+.notif-list{display:flex;flex-direction:column;gap:8px}
+.notif-item{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;background:var(--card);border:0.5px solid var(--border);border-radius:12px}
+.nd{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.nd-warn{background:#f59e0b}.nd-info{background:var(--cy)}.nd-bad{background:#ef4444}.nd-ok{background:#22c55e}
+.ni-text{font-size:13px;color:var(--txt);line-height:1.5}
+.ni-time{font-size:11px;color:var(--muted);margin-top:2px}
+@media(max-width:480px){.sum3{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr}.tabs{gap:2px}.tab{padding:6px 10px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="nav-left">
+    <div class="logo">EJ</div>
+    <div class="nav-title"><span>EJ FIT</span> Studio</div>
+  </div>
+  <div class="nav-right">
+    <span class="nav-badge" id="nav-user" style="display:none"></span>
+    <button class="btn-xs" id="btn-logout" style="display:none" onclick="logout()">Sign out</button>
+  </div>
+</div>
+
+<div id="s-login" class="sec on">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="lc-logo">EJ</div>
+      <div class="lc-title">Welcome back</div>
+      <div class="lc-sub">Sign in to your session portal</div>
+      <div class="fl"><label>Email</label><input class="fi" id="li-email" type="email" placeholder="your@email.com"></div>
+      <div class="fl"><label>Password</label><input class="fi" id="li-pass" type="password" placeholder="••••••••"><div class="err" id="li-err">Invalid email or password.</div></div>
+      <button class="btn-cy" onclick="doLogin()">Sign in</button>
+      <div class="demo-links">Demo: <a onclick="demoC()">Client view</a> · <a onclick="demoA()">Admin view</a></div>
+    </div>
+  </div>
+</div>
+
+<div id="s-client" class="sec">
+  <div class="client-portal" id="cp-content"></div>
+</div>
+
+<div id="s-admin" class="sec">
+  <div class="main">
+    <div class="ptitle">Studio Dashboard</div>
+    <div class="psub" id="admin-date"></div>
+    <div class="tabs" id="admin-tabs">
+      <button class="tab on" onclick="aTab('clients',this)">Clients</button>
+      <button class="tab" onclick="aTab('calendar',this)">Calendar</button>
+      <button class="tab" onclick="aTab('groups',this)">Group Classes</button>
+      <button class="tab" onclick="aTab('offers',this)">Send Offer</button>
+      <button class="tab" onclick="aTab('notifs',this)">Notifications<span class="notif-dot"></span></button>
+      <button class="tab" onclick="aTab('add',this)">Add Client</button>
+    </div>
+    <div id="tc-clients" class="tc on"></div>
+    <div id="tc-calendar" class="tc"></div>
+    <div id="tc-groups" class="tc"></div>
+    <div id="tc-offers" class="tc"></div>
+    <div id="tc-notifs" class="tc"></div>
+    <div id="tc-add" class="tc">
+      <div class="form-wrap">
+        <div class="fsec">Client Info</div>
+        <div class="form-row fl">
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">First name</label><input class="fi" id="nf" placeholder="Jane"></div>
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Email</label><input class="fi" id="ne" placeholder="jane@email.com" type="email"></div>
+        </div>
+        <div class="fsec">Package</div>
+        <div class="form-row fl">
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Type</label><select class="fi" id="ntype"><option value="private">Private (10-pack)</option><option value="single">Single session</option><option value="group">Group class</option></select></div>
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Purchase date</label><input class="fi" type="date" id="npd"></div>
+        </div>
+        <div class="fsec">Assigned Slot</div>
+        <div class="form-row fl">
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Day</label><select class="fi" id="nd"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Time</label><input class="fi" type="time" id="nt" value="10:00"></div>
+        </div>
+        <button class="btn-cy" onclick="addClient()">Add Client</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-bg">
+  <div class="modal">
+    <div class="mt" id="m-title"></div>
+    <div class="mb" id="m-body"></div>
+    <div class="macts" id="m-acts"></div>
+  </div>
+</div>
+
+<script>
+const today=new Date();
+function addD(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
+function addM(d,n){let x=new Date(d);x.setMonth(x.getMonth()+n);return x}
+function fd(d){return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+function ft(t){let[h,m]=t.split(':');let ap=+h>=12?'PM':'AM';h=+h%12||12;return h+':'+m+' '+ap}
+function ini(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}
+function hrs(d,t){let[h,m]=t.split(':');let dt=new Date(d);dt.setHours(+h,+m,0,0);return(dt-today)/3600000}
+function expiry(c){let b=new Date(c.purchaseDate);let hd=c.onHold?Math.floor((today-new Date(c.holdStart))/86400000):0;return addD(addM(b,3),hd)}
+function daysLeft(c){return Math.ceil((expiry(c)-today)/86400000)}
+const dayMap={Sunday:0,Monday:1,Tuesday:2,Wednesday:3,Thursday:4,Friday:5,Saturday:6};
+const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const hourNums=[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22];
+const hourLabels=['7am','8am','9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm','6pm','7pm','8pm','9pm','10pm'];
+
+let clients=[
+  {id:'c1',name:'Sarah Cho',email:'client@ejfit.com',pass:'demo',type:'private',sessions:7,total:10,purchaseDate:addD(today,-30),slotDay:'Tuesday',slotTime:'10:00',onHold:false,holdStart:null,holdReason:'',upcoming:[{date:addD(today,2),time:'10:00'},{date:addD(today,9),time:'10:00'},{date:addD(today,16),time:'10:00'}],pendingOffer:null,walkIn:false},
+  {id:'c2',name:'Emily Park',email:'emily@ejfit.com',pass:'demo',type:'private',sessions:3,total:10,purchaseDate:addD(today,-55),slotDay:'Thursday',slotTime:'11:00',onHold:false,holdStart:null,holdReason:'',upcoming:[{date:addD(today,4),time:'11:00'},{date:addD(today,11),time:'11:00'}],pendingOffer:null,walkIn:false},
+  {id:'c3',name:'Grace Lee',email:'grace@ejfit.com',pass:'demo',type:'private',sessions:0,total:10,purchaseDate:addD(today,-85),slotDay:'Monday',slotTime:'09:00',onHold:false,holdStart:null,holdReason:'',upcoming:[],pendingOffer:null,walkIn:false},
+  {id:'c4',name:'Jennifer Han',email:'jen@ejfit.com',pass:'demo',type:'private',sessions:8,total:10,purchaseDate:addD(today,-5),slotDay:'Wednesday',slotTime:'14:00',onHold:true,holdStart:addD(today,-3),holdReason:'Travel',upcoming:[{date:addD(today,14),time:'14:00'}],pendingOffer:{slots:[{day:'Wednesday',time:'14:00'},{day:'Friday',time:'10:00'}],type:'recurring'},walkIn:false},
+  {id:'c5',name:'Mia Choi',email:'mia@ejfit.com',pass:'demo',type:'single',sessions:1,total:1,purchaseDate:addD(today,-1),slotDay:'Saturday',slotTime:'09:00',onHold:false,holdStart:null,holdReason:'',upcoming:[{date:addD(today,1),time:'09:00'}],pendingOffer:null,walkIn:true}
+];
+let groups=[
+  {id:'g1',name:'Wed 3pm Pilates',day:'Wednesday',time:'15:00',capacity:5,members:['Sarah Cho','Emily Park','Grace Lee','Jennifer Han','Mia Choi'],cancelled:['Grace Lee'],status:'active',nextDate:addD(today,3)},
+  {id:'g2',name:'Fri 10am Aerial',day:'Friday',time:'10:00',capacity:5,members:['Sarah Cho','Jennifer Han','Mia Choi'],cancelled:[],status:'active',nextDate:addD(today,5)}
+];
+let notifications=[
+  {id:'n1',type:'warn',text:'Emily Park has 3 sessions remaining — follow up about renewal.',time:'2 hours ago',read:false},
+  {id:'n2',type:'bad',text:'Grace Lee package expires in 5 days. No sessions remaining.',time:'1 day ago',read:false},
+  {id:'n3',type:'warn',text:'Group class Wed 3pm: Grace Lee cancelled. Now 4/5. Consider filling the spot.',time:'3 hours ago',read:false},
+  {id:'n4',type:'info',text:'Jennifer Han vacation hold applied (Travel). Expiry clock paused.',time:'3 days ago',read:true},
+  {id:'n5',type:'info',text:'Mia Choi is a walk-in — collect payment for next session at booking.',time:'1 day ago',read:false}
+];
+let curClient=null,offerSlots=[],selectedSlotIdx=null;
+
+document.getElementById('admin-date').textContent=today.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+function show(id){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+id).classList.add('on')}
+function aTab(id,el){document.querySelectorAll('#admin-tabs .tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));document.getElementById('tc-'+id).classList.add('on');if(id==='clients')renderClients();if(id==='calendar')renderCalendar();if(id==='groups')renderGroups();if(id==='offers')renderOffers();if(id==='notifs')renderNotifs()}
+function logout(){curClient=null;document.getElementById('nav-user').style.display='none';document.getElementById('btn-logout').style.display='none';show('login')}
+function doLogin(){const e=document.getElementById('li-email').value.trim(),p=document.getElementById('li-pass').value,err=document.getElementById('li-err');const c=clients.find(x=>x.email===e&&x.pass===p);if(c){err.style.display='none';showClient(c.id)}else if(e==='admin@ejfit.com'&&p==='demo'){err.style.display='none';showAdmin()}else{err.style.display='block'}}
+function demoC(){showClient('c1')}
+function demoA(){showAdmin()}
+function showClient(id){curClient=id;const c=clients.find(x=>x.id===id);document.getElementById('nav-user').textContent=c.name;document.getElementById('nav-user').style.display='inline';document.getElementById('btn-logout').style.display='inline';renderClientPortal(c);show('client')}
+function showAdmin(){document.getElementById('nav-user').textContent='Admin (EJ)';document.getElementById('nav-user').style.display='inline';document.getElementById('btn-logout').style.display='inline';renderClients();show('admin')}
+
+function renderClientPortal(c){
+  const dl=daysLeft(c),pct=Math.round(c.sessions/c.total*100),bc=c.sessions<=1?'bad':c.sessions<=3?'warn':'';
+  let alerts='';
+  if(c.walkIn)alerts+=`<div class="alert a-warn">Walk-in client — please pay for your next session in advance to hold your spot.</div>`;
+  if(c.sessions===0)alerts+=`<div class="alert a-bad">No sessions remaining. Contact the studio to purchase a new package.</div>`;
+  else if(c.sessions<=3)alerts+=`<div class="alert a-warn">You have ${c.sessions} session${c.sessions>1?'s':''} remaining. Please speak with EJ to renew soon.</div>`;
+  if(c.onHold)alerts+=`<div class="alert a-info">Vacation hold active (${c.holdReason}) — your 3-month expiry is paused.</div>`;
+  if(dl<=14&&!c.onHold&&c.sessions>0)alerts+=`<div class="alert a-warn">Package expires in ${dl} day${dl!==1?'s':''}. Travel or medical exceptions available.</div>`;
+  let offerHtml='';
+  if(c.pendingOffer){
+    let opts=c.pendingOffer.slots.map((s,i)=>`<div class="slot-opt" id="so-${i}" onclick="selectSlot(${i})"><div><div style="font-size:13px;font-weight:600;color:var(--txt)">Every ${s.day} at ${ft(s.time)}</div><div style="font-size:11px;color:var(--muted)">Recurring · 10 sessions auto-scheduled</div></div><div id="so-check-${i}" style="width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:background .15s"></div></div>`).join('');
+    offerHtml=`<div class="notif-card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:13px;font-weight:600;color:var(--cy-dk)">EJ sent you slot options</div><span class="badge b-cy">Action needed</span></div><p style="font-size:12px;color:var(--muted);margin-bottom:10px">Select your preferred recurring schedule. All 10 sessions will be auto-booked.</p><div class="slot-options">${opts}</div><button class="btn-cy" style="width:auto;padding:8px 20px" onclick="confirmSlot('${c.id}')">Confirm my slot</button></div>`;
+  }
+  let upHtml='';
+  if(c.sessions===0){upHtml=`<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">No sessions available. Contact the studio to purchase.</div>`}
+  else if(c.upcoming.length===0){upHtml=`<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">No upcoming sessions. Contact EJ to schedule.</div>`}
+  else{c.upcoming.forEach((s,i)=>{const h=hrs(s.date,s.time),w24=h<24&&h>0,past=h<=0;let btn='';
+    if(past)btn=`<span style="font-size:11px;color:var(--muted)">Completed</span>`;
+    else if(w24)btn=`<span class="badge b-warn">Within 24hrs — session deducted if cancelled</span>`;
+    else btn=`<button class="btn-sm" onclick="openCancel(${i})">Cancel</button>`;
+    upHtml+=`<div class="sr"><div><div class="sd">${fd(s.date)}</div><div class="st">${c.slotDay} · ${ft(s.time)}</div></div><div style="display:flex;align-items:center;gap:6px">${btn}</div></div>`})}
+  let typeLabel=c.type==='private'?'Private · $400/10-pack':c.type==='single'?'Single session · $45':'Group class';
+  document.getElementById('cp-content').innerHTML=`
+    <div class="welcome"><div class="wicon">${ini(c.name)}</div><div><div class="wname">Hi, ${c.name.split(' ')[0]}</div><div class="wsub">${typeLabel} · ${c.slotDay}s at ${ft(c.slotTime)}</div></div></div>
+    ${alerts}${offerHtml}
+    <div class="sum3">
+      <div class="scard"><div class="slbl">Sessions left</div><div class="sval cy">${c.sessions}<span style="font-size:13px;color:var(--muted);font-weight:400"> / ${c.total}</span></div><div class="pbar"><div class="pbfill ${bc}" style="width:${pct}%"></div></div></div>
+      <div class="scard"><div class="slbl">Expires</div><div class="sval" style="font-size:13px;margin-top:4px">${fd(expiry(c))}</div><div class="ssub">${dl>0?dl+' days left':'Expired'}</div></div>
+      <div class="scard"><div class="slbl">Hold</div><div style="margin-top:5px">${c.onHold?'<span class="badge b-hold">On hold</span>':'<span class="badge b-ok">Active</span>'}</div><div class="ssub" style="margin-top:5px">${c.onHold?'Clock paused':'Counting'}</div></div>
+    </div>
+    <div class="sess-card"><div class="sc-title">Upcoming Sessions</div>${upHtml}<div class="policy-note">Cancel 24+ hrs ahead → session returned. Cancel within 24 hrs → 1 session deducted. 24 hours means exactly 24 hours — not the night before.</div></div>
+    <div class="sess-card"><div class="sc-title">Studio Policy</div><div style="font-size:12px;color:var(--muted);line-height:1.8"><div>· Single session: <strong style="color:var(--txt)">$45</strong> &nbsp;·&nbsp; 10-pack: <strong style="color:var(--txt)">$400</strong></div><div>· 10-pack expires 3 months from purchase date</div><div>· Extensions: travel or medical reasons only</div><div>· Walk-in clients must prepay next session to hold spot</div></div></div>`;
+}
+
+function selectSlot(i){selectedSlotIdx=i;document.querySelectorAll('.slot-opt').forEach((el,j)=>{el.classList.toggle('selected',j===i);const ch=document.getElementById('so-check-'+j);if(ch)ch.style.background=j===i?'var(--cy)':''})}
+function confirmSlot(cid){
+  if(selectedSlotIdx===null){alert('Please select a slot first.');return}
+  const c=clients.find(x=>x.id===cid),s=c.pendingOffer.slots[selectedSlotIdx];
+  c.slotDay=s.day;c.slotTime=s.time;c.upcoming=[];
+  for(let i=0;i<Math.min(c.sessions,4);i++)c.upcoming.push({date:addD(today,(i+1)*7),time:s.time});
+  c.pendingOffer=null;selectedSlotIdx=null;
+  notifications.unshift({id:'n'+Date.now(),type:'ok',text:`${c.name} confirmed slot: Every ${s.day} at ${ft(s.time)}.`,time:'Just now',read:false});
+  renderClientPortal(c);
+}
+function openCancel(idx){
+  const c=clients.find(x=>x.id===curClient),s=c.upcoming[idx],h=hrs(s.date,s.time),w=h<24;
+  showModal(w?'Late cancellation':'Cancel session?',
+    w?`This session is <strong>${Math.round(h)} hours away</strong>. Cancelling within 24 hours will <strong>deduct 1 session</strong>. You will have ${c.sessions-1} sessions remaining.`
+    :`Your session on <strong>${fd(s.date)}</strong> will be cancelled. Since this is 24+ hours ahead, your session will be <strong>returned</strong> to your pack.`,
+    `<button class="btn-keep" onclick="closeModal()">Keep it</button><button class="btn-confirm" onclick="doCancel(${idx},${w})">${w?'Cancel & deduct':'Confirm cancel'}</button>`);
+}
+function doCancel(idx,deduct){const c=clients.find(x=>x.id===curClient);if(!deduct)c.sessions=Math.min(c.sessions+1,c.total);c.upcoming.splice(idx,1);closeModal();renderClientPortal(c)}
+
+function renderClients(){
+  let html='<div class="grid2">';
+  clients.forEach(c=>{
+    const dl=daysLeft(c),ses=c.sessions;
+    let sb=ses===0?'<span class="badge b-exp">No sessions</span>':c.onHold?'<span class="badge b-hold">On hold</span>':dl<7?'<span class="badge b-warn">Expiring soon</span>':'<span class="badge b-ok">Active</span>';
+    let sc=ses===0?'bad':ses<=3?'warn':'cy';
+    let wi=c.walkIn?'<span class="badge b-warn" style="margin-left:4px">Walk-in</span>':'';
+    let offer=c.pendingOffer?'<span class="badge b-cy" style="margin-left:4px">Offer sent</span>':'';
+    html+=`<div class="card"><div class="ch"><div class="av">${ini(c.name)}</div><div><div class="cn">${c.name}${wi}${offer}</div><div class="ce">${c.email}</div></div></div>
+      <div class="stats2"><div class="sb"><div class="sl">Sessions</div><div class="sv ${sc}">${ses} / ${c.total}</div></div><div class="sb"><div class="sl">Expires</div><div class="sv sm">${fd(expiry(c))}</div></div><div class="sb"><div class="sl">Slot</div><div class="sv sm">${c.slotDay} ${ft(c.slotTime)}</div></div><div class="sb"><div class="sl">Status</div><div style="margin-top:3px">${sb}</div></div></div>
+      <div class="acts"><button class="btn-sm cy" onclick="showClient('${c.id}')">View portal</button>${c.onHold?`<button class="btn-sm" onclick="toggleHold('${c.id}')">Remove hold</button>`:`<button class="btn-sm" onclick="promptHold('${c.id}')">Add hold</button>`}<button class="btn-sm" onclick="addSes('${c.id}')">+1 session</button>${c.walkIn?`<button class="btn-sm red" onclick="clearWalkIn('${c.id}')">Clear walk-in</button>`:''}</div></div>`;
+  });
+  html+='</div>';document.getElementById('tc-clients').innerHTML=html;
+}
+function toggleHold(id){const c=clients.find(x=>x.id===id);c.onHold=false;c.holdStart=null;c.holdReason='';renderClients()}
+function promptHold(id){showModal('Add vacation hold','<div class="fl"><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Reason</label><select class="fi" id="hold-reason"><option>Travel</option><option>Medical</option></select></div>',`<button class="btn-keep" onclick="closeModal()">Cancel</button><button class="btn-confirm cy" onclick="doHold('${id}')">Apply hold</button>`)}
+function doHold(id){const c=clients.find(x=>x.id===id);c.onHold=true;c.holdStart=new Date();c.holdReason=document.getElementById('hold-reason').value;closeModal();renderClients()}
+function addSes(id){const c=clients.find(x=>x.id===id);c.sessions=Math.min(c.sessions+1,c.total);renderClients()}
+function clearWalkIn(id){clients.find(x=>x.id===id).walkIn=false;renderClients()}
+
+function renderCalendar(){
+  const weekStart=new Date(today);weekStart.setDate(today.getDate()-today.getDay());
+  let legend=`<div style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap"><span style="font-size:11px;display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--cy-lt);border:0.5px solid var(--cy);display:inline-block"></span>Private session</span><span style="font-size:11px;display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#ede9fe;border:0.5px solid #c4b5fd;display:inline-block"></span>Group class</span></div>`;
+  let grid=`<div class="cal-grid"><div class="cal-day-hdr"></div>`;
+  for(let d=0;d<7;d++){const dd=new Date(weekStart);dd.setDate(weekStart.getDate()+d);const it=dd.toDateString()===today.toDateString();grid+=`<div class="cal-day-hdr" style="${it?'color:var(--cy);font-weight:700':''}">${days[d]}<br><span style="font-size:12px">${dd.getDate()}</span></div>`}
+  hourNums.forEach((hr,hi)=>{
+    grid+=`<div class="cal-time-lbl">${hourLabels[hi]}</div>`;
+    for(let d=0;d<7;d++){let inner='';
+      clients.forEach(c=>{if(dayMap[c.slotDay]===d&&parseInt(c.slotTime)===hr)inner+=`<div class="cal-block cal-taken">${c.name.split(' ')[0]}</div>`});
+      groups.forEach(g=>{if(dayMap[g.day]===d&&parseInt(g.time)===hr)inner+=`<div class="cal-block cal-group">Group ${g.members.length}/${g.capacity}</div>`});
+      grid+=`<div class="cal-cell" onclick="markOpen(${d},${hr})">${inner}</div>`}});
+  grid+='</div>';
+  document.getElementById('tc-calendar').innerHTML=`<div class="cal-wrap"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div style="font-size:14px;font-weight:600;color:var(--txt)">Week of ${weekStart.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div><span style="font-size:12px;color:var(--muted)">Click empty cell to mark as open</span></div>${legend}${grid}</div>`;
+}
+function markOpen(d,h){showModal('Mark slot as open',`<strong>${days[d]} at ${h}:00</strong> will be marked as available. Send this slot to a client via the Send Offer tab.`,`<button class="btn-keep" onclick="closeModal()">Cancel</button><button class="btn-confirm cy" onclick="closeModal()">Mark open</button>`)}
+
+function renderGroups(){
+  let html='<div class="grid2">';
+  groups.forEach(g=>{
+    const active=g.members.length-g.cancelled.length,pct=Math.round(active/g.capacity*100),bc=active<=2?'bad':active<=3?'warn':'';
+    let mem=g.members.map(m=>`<div class="member-chip ${g.cancelled.includes(m)?'cancelled':''}">${ini(m)} ${m.split(' ')[0]}</div>`).join('');
+    html+=`<div class="group-card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div><div class="sc-title">${g.name}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Next: ${fd(g.nextDate)}</div></div><span class="badge ${active<3?'b-exp':active===3?'b-warn':'b-ok'}">${active}/${g.capacity} attending</span></div><div class="capacity-bar"><div class="cap-fill ${bc}" style="width:${pct}%"></div></div><div class="members-row">${mem}</div>${g.cancelled.length>0?`<div class="alert a-warn" style="margin-bottom:8px">${g.cancelled.length} cancellation${g.cancelled.length>1?'s':''} — consider filling the spot before cancelling class.</div>`:''}<div class="acts">${g.cancelled.length>0&&active<3?`<button class="btn-sm red" onclick="confirmGroupCancel('${g.id}')">Cancel class & notify</button>`:''}<button class="btn-sm cy" onclick="fillSpot('${g.id}')">Fill open spot</button></div></div>`;
+  });
+  html+='</div>';document.getElementById('tc-groups').innerHTML=html;
+}
+function confirmGroupCancel(gid){const g=groups.find(x=>x.id===gid);showModal('Cancel group class?',`<strong>${g.name}</strong> has below minimum attendance (3).<br><br>This will send cancellation emails to remaining members with credit/upgrade options.`,`<button class="btn-keep" onclick="closeModal()">Keep open</button><button class="btn-confirm" onclick="doGroupCancel('${gid}')">Confirm & send emails</button>`)}
+function doGroupCancel(gid){const g=groups.find(x=>x.id===gid);g.status='cancelled';notifications.unshift({id:'n'+Date.now(),type:'bad',text:`Group class "${g.name}" cancelled. Emails sent to remaining members.`,time:'Just now',read:false});closeModal();renderGroups()}
+function fillSpot(gid){showModal('Fill open spot','Use the Send Offer tab to send this group class slot to a new client.',`<button class="btn-keep" onclick="closeModal()">Close</button><button class="btn-confirm cy" onclick="closeModal();document.querySelectorAll('.tab')[3].click()">Go to Send Offer</button>`)}
+
+function renderOffers(){
+  let cOpts=clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  offerSlots=[{day:'Monday',time:'09:00'}];
+  document.getElementById('tc-offers').innerHTML=`<div class="send-offer-panel"><div style="font-size:13px;font-weight:600;color:var(--txt);margin-bottom:12px">Send slot offer to client</div><div class="fl"><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Select client</label><select class="fi" id="offer-client">${cOpts}</select></div><div class="fl"><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Offer type</label><select class="fi" id="offer-type"><option value="recurring">Recurring (10-pack schedule)</option><option value="onetime">One-time makeup session</option></select></div><div style="font-size:12px;color:var(--muted);margin-bottom:8px">Slot options to offer:</div><div class="slot-builder" id="slot-builder">${renderSlotRows()}</div><button class="btn-add-slot" onclick="addOfferSlot()">+ Add another slot option</button><div style="margin:14px 0 12px;padding:10px;background:var(--bg);border-radius:8px;font-size:12px;color:var(--muted);line-height:1.6">Client sees only these options in their portal and picks one. Email notification sent automatically.</div><button class="btn-cy" style="width:auto;padding:9px 22px" onclick="sendOffer()">Send to client</button></div>`;
+}
+function renderSlotRows(){return offerSlots.map((s,i)=>`<div class="slot-row"><select class="fi" style="flex:1.5" onchange="offerSlots[${i}].day=this.value"><option ${s.day==='Monday'?'selected':''}>Monday</option><option ${s.day==='Tuesday'?'selected':''}>Tuesday</option><option ${s.day==='Wednesday'?'selected':''}>Wednesday</option><option ${s.day==='Thursday'?'selected':''}>Thursday</option><option ${s.day==='Friday'?'selected':''}>Friday</option><option ${s.day==='Saturday'?'selected':''}>Saturday</option><option ${s.day==='Sunday'?'selected':''}>Sunday</option></select><input class="fi" type="time" value="${s.time}" style="flex:1" onchange="offerSlots[${i}].time=this.value"><button class="btn-sm" onclick="removeSlot(${i})" style="flex-shrink:0">×</button></div>`).join('')}
+function addOfferSlot(){offerSlots.push({day:'Wednesday',time:'10:00'});document.getElementById('slot-builder').innerHTML=renderSlotRows()}
+function removeSlot(i){if(offerSlots.length>1){offerSlots.splice(i,1);document.getElementById('slot-builder').innerHTML=renderSlotRows()}}
+function sendOffer(){
+  const cid=document.getElementById('offer-client').value,type=document.getElementById('offer-type').value,c=clients.find(x=>x.id===cid);
+  c.pendingOffer={slots:offerSlots.map(s=>({...s})),type};
+  notifications.unshift({id:'n'+Date.now(),type:'info',text:`Slot offer sent to ${c.name}. Awaiting selection. Email notification sent.`,time:'Just now',read:false});
+  showModal('Offer sent!',`Slot options sent to <strong>${c.name}</strong>. They'll see the options in their portal and receive an email. Once confirmed, sessions are auto-scheduled.`,`<button class="btn-confirm cy" onclick="closeModal()">Done</button>`);
+}
+
+function renderNotifs(){
+  const tm={warn:'nd-warn',bad:'nd-bad',info:'nd-info',ok:'nd-ok'};
+  document.getElementById('tc-notifs').innerHTML='<div class="notif-list">'+notifications.map(n=>`<div class="notif-item" style="${n.read?'opacity:0.55':''}"><div class="nd ${tm[n.type]}"></div><div><div class="ni-text">${n.text}</div><div class="ni-time">${n.time}</div></div></div>`).join('')+'</div>';
+}
+function addClient(){
+  const f=document.getElementById('nf').value.trim(),e=document.getElementById('ne').value.trim(),t=document.getElementById('ntype').value,pd=document.getElementById('npd').value,day=document.getElementById('nd').value,time=document.getElementById('nt').value;
+  if(!f||!e||!pd){alert('Please fill all fields.');return}
+  const total=t==='single'?1:10;
+  clients.push({id:'c'+Date.now(),name:f,email:e,pass:'demo',type:t,sessions:total,total,purchaseDate:new Date(pd),slotDay:day,slotTime:time,onHold:false,holdStart:null,holdReason:'',upcoming:[],pendingOffer:null,walkIn:false});
+  document.getElementById('nf').value='';document.getElementById('ne').value='';
+  document.querySelectorAll('.tab')[0].click();
+}
+function showModal(title,body,acts){document.getElementById('m-title').textContent=title;document.getElementById('m-body').innerHTML=body;document.getElementById('m-acts').innerHTML=acts;document.getElementById('modal-bg').classList.add('on')}
+function closeModal(){document.getElementById('modal-bg').classList.remove('on')}
+document.getElementById('li-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('modal-bg').addEventListener('click',function(e){if(e.target===this)closeModal()});
+</script>
+</body>
+</html>

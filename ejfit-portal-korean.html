@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EJ 핏 스튜디오 — 회원 포털</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--cy:#29C4E0;--cy-dk:#1aa8c2;--cy-lt:#e6f9fd;--bg:#f5f5f3;--card:#ffffff;--txt:#1a1a1a;--muted:#6b7280;--border:rgba(0,0,0,0.12)}
+body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--txt)}
+.nav{background:var(--card);border-bottom:0.5px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.nav-left{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--cy);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0}
+.nav-title{font-size:14px;font-weight:700;color:var(--txt)}
+.nav-title span{color:var(--cy)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-badge{font-size:12px;color:var(--muted)}
+.btn-xs{font-size:12px;padding:4px 10px;border:0.5px solid var(--border);border-radius:8px;background:none;cursor:pointer;color:var(--txt)}
+.btn-xs:hover{background:#f3f4f6}
+.notif-dot{width:8px;height:8px;background:#e24b4a;border-radius:50%;display:inline-block;margin-left:4px;vertical-align:middle}
+.sec{display:none}.sec.on{display:block}
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 58px);background:var(--bg);padding:20px}
+.login-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:2rem;width:100%;max-width:340px}
+.lc-logo{width:52px;height:52px;border-radius:50%;background:var(--cy);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;margin:0 auto 12px}
+.lc-title{text-align:center;font-size:17px;font-weight:700;color:var(--txt)}
+.lc-sub{text-align:center;font-size:13px;color:var(--muted);margin-top:4px;margin-bottom:20px}
+.fl{margin-bottom:12px}
+.fl label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+.fi{width:100%;padding:9px 12px;border:0.5px solid var(--border);border-radius:8px;font-size:14px;background:var(--card);color:var(--txt);outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(41,196,224,0.15)}
+.btn-cy{width:100%;padding:10px;background:var(--cy);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px;transition:background .2s}
+.btn-cy:hover{background:var(--cy-dk)}
+.demo-links{text-align:center;margin-top:12px;font-size:12px;color:var(--muted)}
+.demo-links a{color:var(--cy);cursor:pointer;margin:0 6px;text-decoration:none}
+.err{font-size:12px;color:#a32d2d;margin-top:5px;display:none}
+.main{padding:18px 20px;max-width:1100px;margin:0 auto}
+.ptitle{font-size:18px;font-weight:700;color:var(--txt);margin-bottom:2px}
+.psub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.tabs{display:flex;gap:3px;background:var(--card);border:0.5px solid var(--border);border-radius:8px;padding:3px;margin-bottom:18px;width:fit-content;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:6px;font-size:12px;cursor:pointer;color:var(--muted);border:none;background:none;white-space:nowrap;transition:all .2s}
+.tab.on{background:var(--cy);color:#fff;font-weight:700}
+.tc{display:none}.tc.on{display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem}
+.ch{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--cy-lt);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--cy-dk);flex-shrink:0}
+.cn{font-size:13px;font-weight:700;color:var(--txt)}
+.ce{font-size:11px;color:var(--muted)}
+.stats2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}
+.sb{background:var(--bg);border-radius:8px;padding:7px 9px}
+.sl{font-size:10px;color:var(--muted);margin-bottom:2px}
+.sv{font-size:14px;font-weight:700;color:var(--txt)}
+.sv.cy{color:var(--cy-dk)}.sv.warn{color:#854f0b}.sv.bad{color:#a32d2d}.sv.sm{font-size:12px;margin-top:2px}
+.acts{display:flex;gap:5px;flex-wrap:wrap}
+.btn-sm{font-size:11px;padding:5px 10px;border:0.5px solid var(--border);border-radius:8px;background:none;cursor:pointer;color:var(--txt);transition:all .15s}
+.btn-sm:hover{background:#f3f4f6}
+.btn-sm.cy{background:var(--cy);color:#fff;border-color:var(--cy)}
+.btn-sm.cy:hover{background:var(--cy-dk)}
+.btn-sm.red{background:#fef2f2;color:#a32d2d;border-color:#fca5a5}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700}
+.b-ok{background:#dcfce7;color:#166534}
+.b-hold{background:#fef3c7;color:#92400e}
+.b-exp{background:#fee2e2;color:#991b1b}
+.b-warn{background:#fef3c7;color:#92400e}
+.b-cy{background:var(--cy-lt);color:var(--cy-dk)}
+.alert{padding:10px 13px;border-radius:8px;font-size:12px;margin-bottom:11px;line-height:1.6}
+.a-warn{background:#fef3c7;color:#92400e}
+.a-bad{background:#fee2e2;color:#991b1b}
+.a-info{background:var(--cy-lt);color:var(--cy-dk)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-wrap{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1.5rem;max-width:500px}
+.fsec{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;margin-top:16px}
+.fsec:first-child{margin-top:0}
+.cal-wrap{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem;overflow-x:auto}
+.cal-grid{display:grid;grid-template-columns:60px repeat(7,minmax(80px,1fr));gap:0}
+.cal-day-hdr{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:6px 2px;border-bottom:0.5px solid var(--border)}
+.cal-time-lbl{font-size:10px;color:var(--muted);text-align:right;padding-right:8px;padding-top:3px;height:44px;display:flex;align-items:flex-start;justify-content:flex-end}
+.cal-cell{border-left:0.5px solid var(--border);border-bottom:0.5px solid var(--border);height:44px;padding:2px;cursor:pointer;transition:background .15s}
+.cal-cell:hover{background:var(--cy-lt)}
+.cal-block{border-radius:4px;padding:2px 5px;font-size:10px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;height:100%}
+.cal-taken{background:var(--cy-lt);color:var(--cy-dk);border:0.5px solid var(--cy)}
+.cal-group{background:#ede9fe;color:#4c1d95;border:0.5px solid #c4b5fd}
+.client-portal{padding:18px 20px;max-width:620px;margin:0 auto}
+.welcome{background:var(--cy);border-radius:12px;padding:1.1rem 1.25rem;color:#fff;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.wicon{width:42px;height:42px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.wname{font-size:15px;font-weight:700}
+.wsub{font-size:12px;opacity:.85;margin-top:2px}
+.sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.scard{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:.9rem}
+.slbl{font-size:10px;color:var(--muted);margin-bottom:5px}
+.sval{font-size:20px;font-weight:700;color:var(--txt)}
+.sval.cy{color:var(--cy-dk)}
+.ssub{font-size:10px;color:var(--muted);margin-top:3px}
+.pbar{height:5px;background:var(--bg);border-radius:3px;margin-top:6px;overflow:hidden}
+.pbfill{height:100%;background:var(--cy);border-radius:3px}
+.pbfill.warn{background:#f59e0b}.pbfill.bad{background:#ef4444}
+.sess-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem;margin-bottom:12px}
+.sc-title{font-size:13px;font-weight:700;color:var(--txt);margin-bottom:10px}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:0.5px solid var(--border)}
+.sr:last-child{border-bottom:none}
+.sd{font-size:13px;font-weight:700;color:var(--txt)}
+.st{font-size:11px;color:var(--muted);margin-top:2px}
+.policy-note{font-size:11px;color:var(--muted);margin-top:9px;padding:8px 11px;background:var(--bg);border-radius:8px;line-height:1.6}
+.notif-card{background:var(--card);border:2px solid var(--cy);border-radius:12px;padding:1rem 1.1rem;margin-bottom:12px}
+.slot-options{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.slot-opt{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s}
+.slot-opt:hover,.slot-opt.selected{border-color:var(--cy);background:var(--cy-lt)}
+.group-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem;margin-bottom:12px}
+.members-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.member-chip{padding:4px 9px;border-radius:20px;font-size:11px;border:0.5px solid var(--border);background:var(--bg)}
+.member-chip.cancelled{background:#fee2e2;color:#991b1b;border-color:#fca5a5;text-decoration:line-through}
+.capacity-bar{height:6px;background:var(--bg);border-radius:3px;margin-bottom:8px;overflow:hidden}
+.cap-fill{height:100%;border-radius:3px;background:var(--cy)}
+.cap-fill.warn{background:#f59e0b}.cap-fill.bad{background:#ef4444}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);align-items:flex-start;justify-content:center;padding-top:80px;z-index:100}
+.modal-overlay.on{display:flex}
+.modal{background:var(--card);border-radius:12px;padding:1.5rem;width:90%;max-width:320px;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.mt{font-size:16px;font-weight:700;color:var(--txt);margin-bottom:8px}
+.mb{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px}
+.mb strong{color:var(--txt);font-weight:700}
+.macts{display:flex;gap:8px;justify-content:flex-end}
+.btn-keep{padding:8px 15px;border:0.5px solid var(--border);border-radius:8px;background:none;cursor:pointer;font-size:13px;color:var(--txt)}
+.btn-confirm{padding:8px 15px;border:none;border-radius:8px;background:#ef4444;color:#fff;cursor:pointer;font-size:13px;font-weight:700}
+.btn-confirm.cy{background:var(--cy)}
+.send-offer-panel{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1.25rem;max-width:500px}
+.slot-builder{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.slot-row{display:flex;gap:8px;align-items:center}
+.btn-add-slot{font-size:12px;padding:6px 10px;border:1px dashed var(--cy);border-radius:8px;background:none;cursor:pointer;color:var(--cy-dk);width:100%}
+.btn-add-slot:hover{background:var(--cy-lt)}
+.notif-list{display:flex;flex-direction:column;gap:8px}
+.notif-item{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;background:var(--card);border:0.5px solid var(--border);border-radius:12px}
+.nd{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.nd-warn{background:#f59e0b}.nd-info{background:var(--cy)}.nd-bad{background:#ef4444}.nd-ok{background:#22c55e}
+.ni-text{font-size:13px;color:var(--txt);line-height:1.5}
+.ni-time{font-size:11px;color:var(--muted);margin-top:2px}
+@media(max-width:480px){.sum3{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr}.tabs{gap:2px}.tab{padding:6px 9px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="nav-left">
+    <div class="logo">EJ</div>
+    <div class="nav-title"><span>EJ 핏</span> 스튜디오</div>
+  </div>
+  <div class="nav-right">
+    <span class="nav-badge" id="nav-user" style="display:none"></span>
+    <button class="btn-xs" id="btn-logout" style="display:none" onclick="logout()">로그아웃</button>
+  </div>
+</div>
+
+<div id="s-login" class="sec on">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="lc-logo">EJ</div>
+      <div class="lc-title">안녕하세요</div>
+      <div class="lc-sub">이메일로 포털에 로그인하세요</div>
+      <div class="fl"><label>이메일</label><input class="fi" id="li-email" type="email" placeholder="이메일을 입력하세요"></div>
+      <div class="fl"><label>비밀번호</label><input class="fi" id="li-pass" type="password" placeholder="••••••••"><div class="err" id="li-err">이메일 또는 비밀번호가 올바르지 않습니다.</div></div>
+      <button class="btn-cy" onclick="doLogin()">로그인</button>
+      <div class="demo-links">데모 보기: <a onclick="demoC()">회원 화면</a> · <a onclick="demoA()">관리자 화면</a></div>
+    </div>
+  </div>
+</div>
+
+<div id="s-client" class="sec">
+  <div class="client-portal" id="cp-content"></div>
+</div>
+
+<div id="s-admin" class="sec">
+  <div class="main">
+    <div class="ptitle">스튜디오 관리자 대시보드</div>
+    <div class="psub" id="admin-date"></div>
+    <div class="tabs" id="admin-tabs">
+      <button class="tab on" onclick="aTab('clients',this)">회원 관리</button>
+      <button class="tab" onclick="aTab('calendar',this)">캘린더</button>
+      <button class="tab" onclick="aTab('groups',this)">그룹 수업</button>
+      <button class="tab" onclick="aTab('offers',this)">시간표 발송</button>
+      <button class="tab" onclick="aTab('notifs',this)">알림<span class="notif-dot"></span></button>
+      <button class="tab" onclick="aTab('add',this)">회원 추가</button>
+    </div>
+    <div id="tc-clients" class="tc on"></div>
+    <div id="tc-calendar" class="tc"></div>
+    <div id="tc-groups" class="tc"></div>
+    <div id="tc-offers" class="tc"></div>
+    <div id="tc-notifs" class="tc"></div>
+    <div id="tc-add" class="tc">
+      <div class="form-wrap">
+        <div class="fsec">회원 정보</div>
+        <div class="form-row fl">
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">이름</label><input class="fi" id="nf" placeholder="홍길동"></div>
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">이메일</label><input class="fi" id="ne" placeholder="hong@email.com" type="email"></div>
+        </div>
+        <div class="fsec">패키지</div>
+        <div class="form-row fl">
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">수업 종류</label><select class="fi" id="ntype"><option value="private">개인 (10회권)</option><option value="single">1회권</option><option value="group">그룹 수업</option></select></div>
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">구매일</label><input class="fi" type="date" id="npd"></div>
+        </div>
+        <div class="fsec">배정 시간</div>
+        <div class="form-row fl">
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">요일</label><select class="fi" id="nd"><option value="Monday">월요일</option><option value="Tuesday">화요일</option><option value="Wednesday">수요일</option><option value="Thursday">목요일</option><option value="Friday">금요일</option><option value="Saturday">토요일</option><option value="Sunday">일요일</option></select></div>
+          <div><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">시간</label><input class="fi" type="time" id="nt" value="10:00"></div>
+        </div>
+        <button class="btn-cy" onclick="addClient()">회원 추가</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-bg">
+  <div class="modal">
+    <div class="mt" id="m-title"></div>
+    <div class="mb" id="m-body"></div>
+    <div class="macts" id="m-acts"></div>
+  </div>
+</div>
+
+<script>
+const today=new Date();
+function addD(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
+function addM(d,n){let x=new Date(d);x.setMonth(x.getMonth()+n);return x}
+function fd(d){return new Date(d).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})}
+function ft(t){let[h,m]=t.split(':');let ap=+h>=12?'오후':'오전';h=+h>12?+h-12:(+h===0?12:+h);return ap+' '+h+':'+m}
+function ini(n){return n.slice(0,1)}
+function hrs(d,t){let[h,m]=t.split(':');let dt=new Date(d);dt.setHours(+h,+m,0,0);return(dt-today)/3600000}
+function expiry(c){let b=new Date(c.purchaseDate);let hd=c.onHold?Math.floor((today-new Date(c.holdStart))/86400000):0;return addD(addM(b,3),hd)}
+function daysLeft(c){return Math.ceil((expiry(c)-today)/86400000)}
+const dayMap={Sunday:0,Monday:1,Tuesday:2,Wednesday:3,Thursday:4,Friday:5,Saturday:6};
+const dayKr={Monday:'월요일',Tuesday:'화요일',Wednesday:'수요일',Thursday:'목요일',Friday:'금요일',Saturday:'토요일',Sunday:'일요일'};
+const days=['일','월','화','수','목','금','토'];
+const hourNums=[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22];
+const hourLabels=['오전 7시','오전 8시','오전 9시','오전 10시','오전 11시','오후 12시','오후 1시','오후 2시','오후 3시','오후 4시','오후 5시','오후 6시','오후 7시','오후 8시','오후 9시','오후 10시'];
+
+let clients=[
+  {id:'c1',name:'Sarah Cho',email:'client@ejfit.com',pass:'demo',type:'private',sessions:7,total:10,purchaseDate:addD(today,-30),slotDay:'Tuesday',slotTime:'10:00',onHold:false,holdStart:null,holdReason:'',upcoming:[{date:addD(today,2),time:'10:00'},{date:addD(today,9),time:'10:00'},{date:addD(today,16),time:'10:00'}],pendingOffer:null,walkIn:false},
+  {id:'c2',name:'Emily Park',email:'emily@ejfit.com',pass:'demo',type:'private',sessions:3,total:10,purchaseDate:addD(today,-55),slotDay:'Thursday',slotTime:'11:00',onHold:false,holdStart:null,holdReason:'',upcoming:[{date:addD(today,4),time:'11:00'},{date:addD(today,11),time:'11:00'}],pendingOffer:null,walkIn:false},
+  {id:'c3',name:'Grace Lee',email:'grace@ejfit.com',pass:'demo',type:'private',sessions:0,total:10,purchaseDate:addD(today,-85),slotDay:'Monday',slotTime:'09:00',onHold:false,holdStart:null,holdReason:'',upcoming:[],pendingOffer:null,walkIn:false},
+  {id:'c4',name:'Jennifer Han',email:'jen@ejfit.com',pass:'demo',type:'private',sessions:8,total:10,purchaseDate:addD(today,-5),slotDay:'Wednesday',slotTime:'14:00',onHold:true,holdStart:addD(today,-3),holdReason:'여행',upcoming:[{date:addD(today,14),time:'14:00'}],pendingOffer:{slots:[{day:'Wednesday',time:'14:00'},{day:'Friday',time:'10:00'}],type:'recurring'},walkIn:false},
+  {id:'c5',name:'Mia Choi',email:'mia@ejfit.com',pass:'demo',type:'single',sessions:1,total:1,purchaseDate:addD(today,-1),slotDay:'Saturday',slotTime:'09:00',onHold:false,holdStart:null,holdReason:'',upcoming:[{date:addD(today,1),time:'09:00'}],pendingOffer:null,walkIn:true}
+];
+let groups=[
+  {id:'g1',name:'수요일 오후 3시 필라테스',day:'Wednesday',time:'15:00',capacity:5,members:['Sarah Cho','Emily Park','Grace Lee','Jennifer Han','Mia Choi'],cancelled:['Grace Lee'],status:'active',nextDate:addD(today,3)},
+  {id:'g2',name:'금요일 오전 10시 에어리얼',day:'Friday',time:'10:00',capacity:5,members:['Sarah Cho','Jennifer Han','Mia Choi'],cancelled:[],status:'active',nextDate:addD(today,5)}
+];
+let notifications=[
+  {id:'n1',type:'warn',text:'Emily Park 회원 잔여 수업 3회 — 패키지 갱신 확인 필요.',time:'2시간 전',read:false},
+  {id:'n2',type:'bad',text:'Grace Lee 회원 패키지 5일 후 만료. 잔여 수업 없음.',time:'1일 전',read:false},
+  {id:'n3',type:'warn',text:'수요일 오후 3시 그룹: Grace Lee 취소. 현재 4/5명. 빈 자리 채우기 검토 바람.',time:'3시간 전',read:false},
+  {id:'n4',type:'info',text:'Jennifer Han 휴가 홀드 적용 (여행). 만료 카운트 일시정지.',time:'3일 전',read:true},
+  {id:'n5',type:'info',text:'Mia Choi 워크인 회원 — 다음 수업 사전 결제 필요.',time:'1일 전',read:false}
+];
+let curClient=null,offerSlots=[],selectedSlotIdx=null;
+
+document.getElementById('admin-date').textContent=today.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+
+function show(id){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+id).classList.add('on')}
+function aTab(id,el){document.querySelectorAll('#admin-tabs .tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));document.getElementById('tc-'+id).classList.add('on');if(id==='clients')renderClients();if(id==='calendar')renderCalendar();if(id==='groups')renderGroups();if(id==='offers')renderOffers();if(id==='notifs')renderNotifs()}
+function logout(){curClient=null;document.getElementById('nav-user').style.display='none';document.getElementById('btn-logout').style.display='none';show('login')}
+function doLogin(){const e=document.getElementById('li-email').value.trim(),p=document.getElementById('li-pass').value,err=document.getElementById('li-err');const c=clients.find(x=>x.email===e&&x.pass===p);if(c){err.style.display='none';showClient(c.id)}else if(e==='admin@ejfit.com'&&p==='demo'){err.style.display='none';showAdmin()}else{err.style.display='block'}}
+function demoC(){showClient('c1')}
+function demoA(){showAdmin()}
+function showClient(id){curClient=id;const c=clients.find(x=>x.id===id);document.getElementById('nav-user').textContent=c.name;document.getElementById('nav-user').style.display='inline';document.getElementById('btn-logout').style.display='inline';renderClientPortal(c);show('client')}
+function showAdmin(){document.getElementById('nav-user').textContent='관리자 (EJ)';document.getElementById('nav-user').style.display='inline';document.getElementById('btn-logout').style.display='inline';renderClients();show('admin')}
+
+function renderClientPortal(c){
+  const dl=daysLeft(c),pct=Math.round(c.sessions/c.total*100),bc=c.sessions<=1?'bad':c.sessions<=3?'warn':'';
+  let alerts='';
+  if(c.walkIn)alerts+=`<div class="alert a-warn">워크인 회원입니다 — 다음 수업 자리 확보를 위해 사전 결제가 필요합니다.</div>`;
+  if(c.sessions===0)alerts+=`<div class="alert a-bad">잔여 수업이 없습니다. 새 패키지 구매를 위해 스튜디오에 연락해 주세요.</div>`;
+  else if(c.sessions<=3)alerts+=`<div class="alert a-warn">잔여 수업이 ${c.sessions}회 남았습니다. 패키지 갱신을 위해 EJ 선생님께 문의해 주세요.</div>`;
+  if(c.onHold)alerts+=`<div class="alert a-info">휴가 홀드 적용 중 (${c.holdReason}) — 복귀 시까지 3개월 만료 카운트가 일시정지됩니다.</div>`;
+  if(dl<=14&&!c.onHold&&c.sessions>0)alerts+=`<div class="alert a-warn">패키지가 ${dl}일 후 만료됩니다. 여행 또는 의료 사유의 경우 연장 문의 가능합니다.</div>`;
+  let offerHtml='';
+  if(c.pendingOffer){
+    let opts=c.pendingOffer.slots.map((s,i)=>`<div class="slot-opt" id="so-${i}" onclick="selectSlot(${i})"><div><div style="font-size:13px;font-weight:700;color:var(--txt)">매주 ${dayKr[s.day]} ${ft(s.time)}</div><div style="font-size:11px;color:var(--muted)">정기 수업 · 10회 자동 스케줄 등록</div></div><div id="so-check-${i}" style="width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0"></div></div>`).join('');
+    offerHtml=`<div class="notif-card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:13px;font-weight:700;color:var(--cy-dk)">EJ 선생님이 수업 시간을 보내드렸습니다</div><span class="badge b-cy">확인 필요</span></div><p style="font-size:12px;color:var(--muted);margin-bottom:10px">원하시는 정기 수업 시간을 선택해 주세요. 선택하신 요일/시간으로 10회 수업이 자동 등록됩니다.</p><div class="slot-options">${opts}</div><button class="btn-cy" style="width:auto;padding:8px 20px" onclick="confirmSlot('${c.id}')">시간 확정하기</button></div>`;
+  }
+  let upHtml='';
+  if(c.sessions===0){upHtml=`<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">잔여 수업이 없습니다. 새 패키지 구매를 위해 스튜디오에 연락해 주세요.</div>`}
+  else if(c.upcoming.length===0){upHtml=`<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">예정된 수업이 없습니다. EJ 선생님께 문의해 주세요.</div>`}
+  else{c.upcoming.forEach((s,i)=>{const h=hrs(s.date,s.time),w24=h<24&&h>0,past=h<=0;let btn='';
+    if(past)btn=`<span style="font-size:11px;color:var(--muted)">완료</span>`;
+    else if(w24)btn=`<span class="badge b-warn">24시간 이내 — 취소 시 1회 차감</span>`;
+    else btn=`<button class="btn-sm" onclick="openCancel(${i})">취소</button>`;
+    upHtml+=`<div class="sr"><div><div class="sd">${fd(s.date)}</div><div class="st">${dayKr[c.slotDay]} · ${ft(s.time)}</div></div><div style="display:flex;align-items:center;gap:6px">${btn}</div></div>`})}
+  let typeLabel=c.type==='private'?'개인 수업 · 10회권 $400':c.type==='single'?'1회권 · $45':'그룹 수업';
+  document.getElementById('cp-content').innerHTML=`
+    <div class="welcome"><div class="wicon">${ini(c.name)}</div><div><div class="wname">안녕하세요, ${c.name} 회원님</div><div class="wsub">${typeLabel} · ${dayKr[c.slotDay]} ${ft(c.slotTime)}</div></div></div>
+    ${alerts}${offerHtml}
+    <div class="sum3">
+      <div class="scard"><div class="slbl">잔여 수업</div><div class="sval cy">${c.sessions}<span style="font-size:13px;color:var(--muted);font-weight:400"> / ${c.total}회</span></div><div class="pbar"><div class="pbfill ${bc}" style="width:${pct}%"></div></div></div>
+      <div class="scard"><div class="slbl">만료일</div><div class="sval" style="font-size:12px;margin-top:4px">${fd(expiry(c))}</div><div class="ssub">${dl>0?dl+'일 남음':'만료됨'}</div></div>
+      <div class="scard"><div class="slbl">홀드 상태</div><div style="margin-top:5px">${c.onHold?'<span class="badge b-hold">홀드 중</span>':'<span class="badge b-ok">정상</span>'}</div><div class="ssub" style="margin-top:5px">${c.onHold?'만료 일시정지':'카운트 중'}</div></div>
+    </div>
+    <div class="sess-card"><div class="sc-title">예정 수업</div>${upHtml}<div class="policy-note">24시간 전 취소 → 수업 횟수 복구 / 24시간 이내 취소 → 1회 차감. 24시간은 정확히 24시간입니다 (전날 밤이나 몇 시간 전은 해당 없음).</div></div>
+    <div class="sess-card"><div class="sc-title">스튜디오 정책</div><div style="font-size:12px;color:var(--muted);line-height:1.8"><div>· 1회권: <strong style="color:var(--txt)">$45</strong> &nbsp;·&nbsp; 10회권: <strong style="color:var(--txt)">$400</strong></div><div>· 10회권은 구매일로부터 3개월 내 사용</div><div>· 연장 예외: 여행 또는 의료 사유에 한함</div><div>· 워크인 회원은 다음 수업 자리 확보를 위해 사전 결제 필요</div></div></div>`;
+}
+function selectSlot(i){selectedSlotIdx=i;document.querySelectorAll('.slot-opt').forEach((el,j)=>{el.classList.toggle('selected',j===i);const ch=document.getElementById('so-check-'+j);if(ch)ch.style.background=j===i?'var(--cy)':''})}
+function confirmSlot(cid){
+  if(selectedSlotIdx===null){alert('수업 시간을 선택해 주세요.');return}
+  const c=clients.find(x=>x.id===cid),s=c.pendingOffer.slots[selectedSlotIdx];
+  c.slotDay=s.day;c.slotTime=s.time;c.upcoming=[];
+  for(let i=0;i<Math.min(c.sessions,4);i++)c.upcoming.push({date:addD(today,(i+1)*7),time:s.time});
+  c.pendingOffer=null;selectedSlotIdx=null;
+  notifications.unshift({id:'n'+Date.now(),type:'ok',text:`${c.name} 회원이 수업 시간 확정: 매주 ${dayKr[s.day]} ${ft(s.time)}`,time:'방금 전',read:false});
+  renderClientPortal(c);
+}
+function openCancel(idx){
+  const c=clients.find(x=>x.id===curClient),s=c.upcoming[idx],h=hrs(s.date,s.time),w=h<24;
+  showModal(w?'늦은 취소 안내':'수업 취소',
+    w?`이 수업은 <strong>${Math.round(h)}시간 후</strong>입니다. 24시간 이내 취소 시 <strong>1회 차감</strong>됩니다. 취소 후 잔여 수업: ${c.sessions-1}회`
+    :`<strong>${fd(s.date)}</strong> 수업을 취소합니다. 24시간 전 취소이므로 수업 횟수가 <strong>복구</strong>됩니다.`,
+    `<button class="btn-keep" onclick="closeModal()">유지하기</button><button class="btn-confirm" onclick="doCancel(${idx},${w})">${w?'취소 (1회 차감)':'취소 확인'}</button>`);
+}
+function doCancel(idx,deduct){const c=clients.find(x=>x.id===curClient);if(!deduct)c.sessions=Math.min(c.sessions+1,c.total);c.upcoming.splice(idx,1);closeModal();renderClientPortal(c)}
+
+function renderClients(){
+  let html='<div class="grid2">';
+  clients.forEach(c=>{
+    const dl=daysLeft(c),ses=c.sessions;
+    let sb=ses===0?'<span class="badge b-exp">수업 없음</span>':c.onHold?'<span class="badge b-hold">홀드 중</span>':dl<7?'<span class="badge b-warn">만료 임박</span>':'<span class="badge b-ok">정상</span>';
+    let sc=ses===0?'bad':ses<=3?'warn':'cy';
+    let wi=c.walkIn?'<span class="badge b-warn" style="margin-left:4px">워크인</span>':'';
+    let offer=c.pendingOffer?'<span class="badge b-cy" style="margin-left:4px">오퍼 발송됨</span>':'';
+    html+=`<div class="card"><div class="ch"><div class="av">${ini(c.name)}</div><div><div class="cn">${c.name}${wi}${offer}</div><div class="ce">${c.email}</div></div></div>
+      <div class="stats2"><div class="sb"><div class="sl">잔여 수업</div><div class="sv ${sc}">${ses} / ${c.total}회</div></div><div class="sb"><div class="sl">만료일</div><div class="sv sm">${fd(expiry(c))}</div></div><div class="sb"><div class="sl">배정 시간</div><div class="sv sm">${dayKr[c.slotDay]} ${ft(c.slotTime)}</div></div><div class="sb"><div class="sl">상태</div><div style="margin-top:3px">${sb}</div></div></div>
+      <div class="acts"><button class="btn-sm cy" onclick="showClient('${c.id}')">포털 보기</button>${c.onHold?`<button class="btn-sm" onclick="toggleHold('${c.id}')">홀드 해제</button>`:`<button class="btn-sm" onclick="promptHold('${c.id}')">휴가 홀드</button>`}<button class="btn-sm" onclick="addSes('${c.id}')">+1회 추가</button>${c.walkIn?`<button class="btn-sm red" onclick="clearWalkIn('${c.id}')">워크인 해제</button>`:''}</div></div>`;
+  });
+  html+='</div>';document.getElementById('tc-clients').innerHTML=html;
+}
+function toggleHold(id){const c=clients.find(x=>x.id===id);c.onHold=false;c.holdStart=null;c.holdReason='';renderClients()}
+function promptHold(id){showModal('휴가 홀드 적용','<div class="fl"><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">사유</label><select class="fi" id="hold-reason"><option>여행</option><option>의료</option></select></div>',`<button class="btn-keep" onclick="closeModal()">취소</button><button class="btn-confirm cy" onclick="doHold('${id}')">홀드 적용</button>`)}
+function doHold(id){const c=clients.find(x=>x.id===id);c.onHold=true;c.holdStart=new Date();c.holdReason=document.getElementById('hold-reason').value;closeModal();renderClients()}
+function addSes(id){const c=clients.find(x=>x.id===id);c.sessions=Math.min(c.sessions+1,c.total);renderClients()}
+function clearWalkIn(id){clients.find(x=>x.id===id).walkIn=false;renderClients()}
+
+function renderCalendar(){
+  const weekStart=new Date(today);weekStart.setDate(today.getDate()-today.getDay());
+  let legend=`<div style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap"><span style="font-size:11px;display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--cy-lt);border:0.5px solid var(--cy);display:inline-block"></span>개인 수업</span><span style="font-size:11px;display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#ede9fe;border:0.5px solid #c4b5fd;display:inline-block"></span>그룹 수업</span></div>`;
+  let grid=`<div class="cal-grid"><div class="cal-day-hdr"></div>`;
+  for(let d=0;d<7;d++){const dd=new Date(weekStart);dd.setDate(weekStart.getDate()+d);const it=dd.toDateString()===today.toDateString();grid+=`<div class="cal-day-hdr" style="${it?'color:var(--cy);font-weight:700':''}">${days[d]}<br><span style="font-size:12px">${dd.getDate()}일</span></div>`}
+  hourNums.forEach((hr,hi)=>{
+    grid+=`<div class="cal-time-lbl">${hourLabels[hi]}</div>`;
+    for(let d=0;d<7;d++){let inner='';
+      clients.forEach(c=>{if(dayMap[c.slotDay]===d&&parseInt(c.slotTime)===hr)inner+=`<div class="cal-block cal-taken">${c.name.split(' ')[0]}</div>`});
+      groups.forEach(g=>{if(dayMap[g.day]===d&&parseInt(g.time)===hr)inner+=`<div class="cal-block cal-group">그룹 ${g.members.length}/${g.capacity}</div>`});
+      grid+=`<div class="cal-cell" onclick="markOpen(${d},${hr})">${inner}</div>`}});
+  grid+='</div>';
+  document.getElementById('tc-calendar').innerHTML=`<div class="cal-wrap"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div style="font-size:14px;font-weight:700;color:var(--txt)">${weekStart.toLocaleDateString('ko-KR',{month:'long',day:'numeric'})} 주간 스케줄</div><span style="font-size:12px;color:var(--muted)">빈 칸 클릭 → 오픈 슬롯으로 표시</span></div>${legend}${grid}</div>`;
+}
+function markOpen(d,h){showModal('오픈 슬롯 표시',`<strong>${days[d]}요일 ${h}시</strong>를 오픈 슬롯으로 표시합니다. 시간표 발송 탭에서 회원에게 보낼 수 있습니다.`,`<button class="btn-keep" onclick="closeModal()">취소</button><button class="btn-confirm cy" onclick="closeModal()">확인</button>`)}
+
+function renderGroups(){
+  let html='<div class="grid2">';
+  groups.forEach(g=>{
+    const active=g.members.length-g.cancelled.length,pct=Math.round(active/g.capacity*100),bc=active<=2?'bad':active<=3?'warn':'';
+    let mem=g.members.map(m=>`<div class="member-chip ${g.cancelled.includes(m)?'cancelled':''}">${ini(m)} ${m.split(' ')[0]}</div>`).join('');
+    html+=`<div class="group-card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div><div class="sc-title">${g.name}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">다음 수업: ${fd(g.nextDate)}</div></div><span class="badge ${active<3?'b-exp':active===3?'b-warn':'b-ok'}">${active}/${g.capacity}명 참석</span></div><div class="capacity-bar"><div class="cap-fill ${bc}" style="width:${pct}%"></div></div><div class="members-row">${mem}</div>${g.cancelled.length>0?`<div class="alert a-warn" style="margin-bottom:8px">${g.cancelled.length}명 취소 — 수업 취소 확정 전 빈 자리 채우기 검토 바랍니다.</div>`:''}<div class="acts">${g.cancelled.length>0&&active<3?`<button class="btn-sm red" onclick="confirmGroupCancel('${g.id}')">수업 취소 확정 및 이메일 발송</button>`:''}<button class="btn-sm cy" onclick="fillSpot('${g.id}')">빈 자리 채우기</button></div></div>`;
+  });
+  html+='</div>';document.getElementById('tc-groups').innerHTML=html;
+}
+function confirmGroupCancel(gid){const g=groups.find(x=>x.id===gid);showModal('그룹 수업 취소 확정',`<strong>${g.name}</strong> 참석 인원이 최소 기준(3명) 미만입니다.<br><br>확정 시 남은 회원들에게 취소 이메일이 발송되며 크레딧 이월 또는 개인 레슨 전환 안내가 포함됩니다.`,`<button class="btn-keep" onclick="closeModal()">유지</button><button class="btn-confirm" onclick="doGroupCancel('${gid}')">취소 확정 및 이메일 발송</button>`)}
+function doGroupCancel(gid){const g=groups.find(x=>x.id===gid);g.status='cancelled';notifications.unshift({id:'n'+Date.now(),type:'bad',text:`그룹 수업 "${g.name}" 취소 확정. 남은 회원들에게 이메일 발송 완료.`,time:'방금 전',read:false});closeModal();renderGroups()}
+function fillSpot(gid){showModal('빈 자리 채우기','시간표 발송 탭에서 새 회원에게 이 그룹 수업 슬롯을 보낼 수 있습니다.',`<button class="btn-keep" onclick="closeModal()">닫기</button><button class="btn-confirm cy" onclick="closeModal();document.querySelectorAll('.tab')[3].click()">시간표 발송으로 이동</button>`)}
+
+function renderOffers(){
+  let cOpts=clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  offerSlots=[{day:'Monday',time:'09:00'}];
+  const dayOpts=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const dayKrOpts=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
+  document.getElementById('tc-offers').innerHTML=`<div class="send-offer-panel"><div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:12px">회원에게 수업 시간 옵션 발송</div><div class="fl"><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">회원 선택</label><select class="fi" id="offer-client">${cOpts}</select></div><div class="fl"><label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">수업 종류</label><select class="fi" id="offer-type"><option value="recurring">정기 수업 (10회권 스케줄)</option><option value="onetime">1회성 보충 수업</option></select></div><div style="font-size:12px;color:var(--muted);margin-bottom:8px">제공할 시간 옵션:</div><div class="slot-builder" id="slot-builder">${renderSlotRows()}</div><button class="btn-add-slot" onclick="addOfferSlot()">+ 시간 옵션 추가</button><div style="margin:14px 0 12px;padding:10px;background:var(--bg);border-radius:8px;font-size:12px;color:var(--muted);line-height:1.6">회원은 포털에서 이 옵션만 확인할 수 있으며, 이메일 알림도 함께 발송됩니다.</div><button class="btn-cy" style="width:auto;padding:9px 22px" onclick="sendOffer()">회원에게 발송</button></div>`;
+}
+function renderSlotRows(){
+  const dayOpts=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const dayKrOpts=['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
+  return offerSlots.map((s,i)=>`<div class="slot-row"><select class="fi" style="flex:1.5" onchange="offerSlots[${i}].day=this.value">${dayOpts.map((d,j)=>`<option value="${d}" ${s.day===d?'selected':''}>${dayKrOpts[j]}</option>`).join('')}</select><input class="fi" type="time" value="${s.time}" style="flex:1" onchange="offerSlots[${i}].time=this.value"><button class="btn-sm" onclick="removeSlot(${i})" style="flex-shrink:0">×</button></div>`).join('')}
+function addOfferSlot(){offerSlots.push({day:'Wednesday',time:'10:00'});document.getElementById('slot-builder').innerHTML=renderSlotRows()}
+function removeSlot(i){if(offerSlots.length>1){offerSlots.splice(i,1);document.getElementById('slot-builder').innerHTML=renderSlotRows()}}
+function sendOffer(){
+  const cid=document.getElementById('offer-client').value,type=document.getElementById('offer-type').value,c=clients.find(x=>x.id===cid);
+  c.pendingOffer={slots:offerSlots.map(s=>({...s})),type};
+  notifications.unshift({id:'n'+Date.now(),type:'info',text:`${c.name} 회원에게 수업 시간 옵션 발송 완료. 이메일 알림 발송됨.`,time:'방금 전',read:false});
+  showModal('발송 완료',`<strong>${c.name}</strong> 회원에게 수업 시간 옵션이 발송되었습니다. 회원이 확정하면 수업이 자동 등록됩니다.`,`<button class="btn-confirm cy" onclick="closeModal()">확인</button>`);
+}
+function renderNotifs(){
+  const tm={warn:'nd-warn',bad:'nd-bad',info:'nd-info',ok:'nd-ok'};
+  document.getElementById('tc-notifs').innerHTML='<div class="notif-list">'+notifications.map(n=>`<div class="notif-item" style="${n.read?'opacity:0.55':''}"><div class="nd ${tm[n.type]}"></div><div><div class="ni-text">${n.text}</div><div class="ni-time">${n.time}</div></div></div>`).join('')+'</div>';
+}
+function addClient(){
+  const f=document.getElementById('nf').value.trim(),e=document.getElementById('ne').value.trim(),t=document.getElementById('ntype').value,pd=document.getElementById('npd').value,day=document.getElementById('nd').value,time=document.getElementById('nt').value;
+  if(!f||!e||!pd){alert('모든 항목을 입력해 주세요.');return}
+  const total=t==='single'?1:10;
+  clients.push({id:'c'+Date.now(),name:f,email:e,pass:'demo',type:t,sessions:total,total,purchaseDate:new Date(pd),slotDay:day,slotTime:time,onHold:false,holdStart:null,holdReason:'',upcoming:[],pendingOffer:null,walkIn:false});
+  document.getElementById('nf').value='';document.getElementById('ne').value='';
+  document.querySelectorAll('.tab')[0].click();
+}
+function showModal(title,body,acts){document.getElementById('m-title').textContent=title;document.getElementById('m-body').innerHTML=body;document.getElementById('m-acts').innerHTML=acts;document.getElementById('modal-bg').classList.add('on')}
+function closeModal(){document.getElementById('modal-bg').classList.remove('on')}
+document.getElementById('li-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('modal-bg').addEventListener('click',function(e){if(e.target===this)closeModal()});
+</script>
+</body>
+</html>
